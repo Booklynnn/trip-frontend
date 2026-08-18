@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบนัดเที่ยวและลงวันว่างกับเพื่อน 🌴</title>
+    <title>ระบบนัดเที่ยวและลงวันว่างกับเพื่อนสากล 🌴</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f3f4f6; padding: 20px; color: #374151; line-height: 1.5; }
         .container { max-width: 1100px; margin: 0 auto; }
         
-        /* หัวแอปสีฟ้า */
+        /* หัวข้อสีฟ้าเด่นชัด */
         .header { background-color: #0ea5e9; color: white; padding: 24px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 16px; }
         .header h1 { font-size: 22px; font-weight: 700; }
         .header p { color: #e0f2fe; font-size: 14px; margin-top: 2px; }
         
-        /* เลย์เอาต์แยกสองฝั่ง */
+        /* โครงสร้างแยกฝั่งซ้ายขวา */
         .grid-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
         @media (min-width: 900px) { .grid-layout { grid-template-columns: 2fr 1fr; } }
         
@@ -27,18 +27,22 @@
         .input-field { width: 100%; max-width: 320px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 14px; outline: none; }
         .input-field:focus { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15); }
         
-        /* ตารางปฏิทิน */
-        .calendar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-        @media (min-width: 500px) { .calendar-grid { grid-template-columns: repeat(7, 1fr); } }
+        /* โครงสร้างชุดปฏิทินสากลระบบใหม่ (Full Calendar Component) */
+        .calendar-container { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; background-color: #f9fafb; }
+        .calendar-navigation { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .calendar-navigation h3 { font-size: 16px; font-weight: 700; color: #1f2937; }
+        .nav-btn { background-color: white; border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 12px; font-weight: bold; cursor: pointer; user-select: none; }
+        .nav-btn:hover { background-color: #f3f4f6; }
         
-        .calendar-item { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; border-radius: 12px; border: 1px solid #e5e7eb; cursor: pointer; background-color: #f9fafb; transition: all 0.2s; user-select: none; }
-        .calendar-item:hover { background-color: #f0f9ff; border-color: #7dd3fc; }
-        .calendar-item .month { font-size: 10px; font-weight: 600; color: #9ca3af; }
-        .calendar-item .day { font-size: 16px; font-weight: 700; margin-top: 2px; }
+        .weekdays-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 11px; font-weight: 700; color: #6b7280; margin-bottom: 8px; }
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
         
-        /* สไตล์ตารางเมื่อถูกคลิกเลือก */
-        .calendar-item.selected { background-color: #0ea5e9 !important; color: white !important; border-color: #0ea5e9 !important; box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2); }
-        .calendar-item.selected .month { color: rgba(255,255,255,0.8); }
+        .day-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; color: #374151; background-color: white; border: 1px solid #f3f4f6; transition: all 0.15s; user-select: none; }
+        .day-cell:hover:not(.empty-cell) { background-color: #e0f2fe; color: #0369a1; }
+        .day-cell.empty-cell { background-color: transparent; border: none; cursor: default; }
+        
+        /* สไตล์ไฮไลท์วันว่างที่เลือกข้ามเดือนข้ามปี (สีฟ้าสดใสตามตัวอย่าง) */
+        .day-cell.selected { background-color: #0ea5e9 !important; color: white !important; font-weight: 700; box-shadow: 0 2px 4px rgba(14, 165, 233, 0.3); border-color: #0ea5e9 !important; }
 
         .btn-submit { width: 100%; background-color: #0ea5e9; color: white; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 20px; }
         .btn-submit:hover { background-color: #0284c7; }
@@ -50,7 +54,7 @@
         .badge { background-color: #0ea5e9; color: white; font-size: 11px; padding: 4px 10px; border-radius: 9999px; font-weight: 700; }
         .badge.best { background-color: #f59e0b; }
 
-        /* ซ่อนระบบตอบรับ RSVP ไว้ก่อนเพื่อรอการยืนยันผู้จัดตามเงื่อนไขข้อ 2 */
+        /* การซ่อนกล่อง RSVP ตามเงื่อนไขระบบ */
         #rsvp-box { display: none; }
         .rsvp-form-box { background-color: #f9fafb; padding: 16px; border-radius: 12px; border: 1px solid #f3f4f6; margin-bottom: 16px; }
         .rsvp-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 12px; margin-bottom: 10px; outline: none; }
@@ -71,33 +75,42 @@
 <body>
 
     <div class="container">
-        <!-- ส่วนหัวแอปพลิเคชัน -->
+        <!-- ส่วนหัวแอปพลิเคชันหลัก -->
         <div class="header">
             <span style="font-size: 32px;">✈️</span>
             <div>
-                <h1 id="trip-title">กำลังโหลดข้อมูลทริปกลุ่ม...</h1>
-                <p id="trip-desc">กรุณารอสักครู่ ระบบกำลังเชื่อมต่อฐานข้อมูลปลายทาง</p>
+                <h1 id="trip-title">กำลังดึงข้อมูลกิจกรรมทริปกลุ่ม...</h1>
+                <p id="trip-desc">ระบบเชื่อมต่อคลาวด์หลังบ้านเพื่อตรวจสอบสิทธิ์ห้องจัดกิจกรรม</p>
             </div>
         </div>
 
         <div class="grid-layout">
-            <!-- ฝั่งซ้าย: ระบบปฏิทินความพร้อม -->
+            <!-- ฝั่งซ้าย: ระบบปฏิทินสากลแบบเลือกข้ามเดือนข้ามปีได้ไร้ขีดจำกัด -->
             <div>
                 <div class="card">
                     <div class="card-title">
                         <span>🗓️ ระบบปฏิทินความพร้อม (Availability Calendar)</span>
-                        <span style="background-color: #e0f2fe; color: #0369a1; font-size: 11px; padding: 4px 12px; border-radius: 9999px; font-weight: 600;">เดือนนี้</span>
                     </div>
 
                     <div class="input-group">
-                        <label>ระบุชื่อของคุณก่อนเลือกวัน</label>
+                        <label>ระบุชื่อของคุณก่อนเลือกวันว่าง</label>
                         <input id="user-name" type="text" placeholder="ใส่ชื่อของคุณ เช่น บี, นนท์, ฝน" class="input-field">
                     </div>
 
-                    <p class="sub-text">* สามารถคลิกเลือกวันว่างได้มากกว่า 1 วัน (คลิกซ้ำเพื่อยกเลิกการเลือก)</p>
+                    <p class="sub-text">* สามารถคลิกสลับเดือน/ปี และจิ้มเลือกวันว่างได้อิสระไม่จำกัด (คลิกซ้ำอีกรอบเพื่อยกเลิกวันนั้นๆ)</p>
                     
-                    <!-- ตารางปฏิทินที่จะปรากฏขึ้นมาแน่นอนหลังปรับแก้คำสั่งเสร็จสิ้น -->
-                    <div id="calendar-options" class="calendar-grid"></div>
+                    <!-- โครงร่างโครงสร้างปฏิทินสากลระบบใหม่ -->
+                    <div class="calendar-container">
+                        <div class="calendar-navigation">
+                            <button class="nav-btn" onclick="changeMonth(-1)">&lt; เดือนก่อนหน้า</button>
+                            <h3 id="calendar-month-year">มีนาคม 2026</h3>
+                            <button class="nav-btn" onclick="changeMonth(1)">เดือนถัดไป &gt;</button>
+                        </div>
+                        <div class="weekdays-grid">
+                            <div>อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div>
+                        </div>
+                        <div id="calendar-days" class="days-grid"></div>
+                    </div>
 
                     <button onclick="submitAvailability()" class="btn-submit">ส่งข้อมูลวันว่างของฉันเข้ากลุ่ม</button>
                 </div>
@@ -108,11 +121,11 @@
                 </div>
             </div>
 
-            <!-- ฝั่งขวา: ระบบตอบรับการเข้าร่วม (RSVP) จะซ่อนตัวไว้จนกว่าหลังบ้านจะโหลดชื่อทริปขึ้นมา -->
+            <!-- ฝั่งขวา: ระบบตอบรับการเข้าร่วม (RSVP) คอยตรวจจับเงื่อนไขทริปผู้จัดสำเร็จ -->
             <div id="rsvp-box">
                 <div class="card">
                     <div class="card-title" style="margin-bottom: 4px;">🙋 ระบบตอบรับการเข้าร่วม (RSVP)</div>
-                    <p class="sub-text" style="margin-bottom: 16px;">เมื่อผู้จัดยืนยันรายละเอียดกิจกรรมเรียบร้อยแล้ว ให้เลือกสถานะความพร้อมของคุณ</p>
+                    <p class="sub-text" style="margin-bottom: 16px;">เลือกยืนยันความพร้อมในการเข้าร่วมกิจกรรมทริปของกลุ่ม</p>
 
                     <div class="rsvp-form-box">
                         <input id="rsvp-name" type="text" placeholder="ใส่ชื่อยืนยันสถานะ..." class="rsvp-input">
@@ -131,70 +144,109 @@
     </div>
 
     <script>
-        // ผูกเข้ากับโดเมนแอปพลิเคชันของคุณจริง
+        // เชื่อมต่อเข้าฐานข้อมูลปลายทางบนคลาวด์ Render ของคุณโดยตรง
         const API_URL = 'https://rx-connect-g86o.onrender.com'; 
         const EVENT_ID = 1; 
 
-        // อาเรย์สำหรับเก็บวันที่เพื่อนกดจิ้มเลือกชั่วคราว
-        let selectedDates = [];
-
-        // 1. คำสั่งสร้างปฏิทินวันที่ 1-12 บนหน้าจอ (ฟังก์ชันแยกอิสระเพื่อให้รันผ่านแน่นอนไม่โดนสกัดกั้น)
-        function generateCalendar() {
-            const calendarOptions = document.getElementById('calendar-options');
-            calendarOptions.innerHTML = '';
-            for (let i = 1; i <= 12; i++) {
-                const dateValue = `2026-03-${i < 10 ? '0'+i : i}`;
-                calendarOptions.innerHTML += `
-                    <div class="calendar-item" id="cal-${dateValue}" onclick="toggleDateSelection('${dateValue}')">
-                        <span class="month">มี.ค.</span>
-                        <span class="day">${i}</span>
-                    </div>
-                `;
-            }
-        }
-
-        // ฟังก์ชันคลิกเลือก/ยกเลิกวันที่ปฏิทิน พร้อมสลับการแสดงผลสีฟ้าไฮไลท์
-        function toggleDateSelection(dateStr) {
-            const itemElement = document.getElementById(`cal-${dateStr}`);
-            const idx = selectedDates.indexOf(dateStr);
-            if (idx > -1) {
-                selectedDates.splice(idx, 1);
-                itemElement.classList.remove('selected');
-            } else {
-                selectedDates.push(dateStr);
-                itemElement.classList.add('selected');
-            }
+        // ตัวแปรควบคุมระบบปฏิทินสากล (เริ่มต้นตั้งค่าไว้ที่ เดือนปัจจุบัน สิงหาคม 2026 ตามสิทธิ์)
+        let currentYear = 2026;
+        let currentMonth = 7; // Index ของเดือนเริ่มนับที่ 0 (7 คือ สิงหาคม)
+// อาเรย์เซฟข้อมูลวันที่เพื่อนกดเลือกแบบสากล [ 'YYYY-MM-DD' ]
+let selectedDates = [];
+const monthNamesTH = [
+"มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+"กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+];
+// 1. ฟังก์ชันคำนวณวันจันทร์-อาทิตย์เพื่อสร้างแผงผังปฏิทินจริงตามเดือนและปี
+function renderCalendarComponent() {
+const monthYearTitle = document.getElementById('calendar-month-year');
+const daysGrid = document.getElementById('calendar-days');
+daysGrid.innerHTML = '';
+monthYearTitle.innerText = ${monthNamesTH[currentMonth]} ${currentYear};
+// หาว่าวันแรกของเดือนตรงกับวันอะไรในสัปดาห์ (0 = อาทิตย์, 1 = จันทร์ ...)
+const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+// หาจำนวนวันทั้งหมดในเดือนนั้นๆ
+const totalDaysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+// สร้างช่องว่างจำลองกรณีที่วันแรกไม่ได้เริ่มที่วันอาทิตย์
+for (let i = 0; i < firstDayIndex; i++) {
+daysGrid.innerHTML += <div class="day-cell empty-cell"></div>;
 }
-// 2. ดึงข้อมูลกิจกรรมและสรุปผลโหวตจากระบบหลังบ้านมาแสดง
+// สร้างช่องวันที่จริง 1, 2, 3 ... จนครบเดือน
+for (let day = 1; day <= totalDaysInMonth; day++) {
+// จัดฟอร์แมตให้อยู่ในรูป ISO Standard YYYY-MM-DD เพื่อบันทึกลง SQL ปลอดภัย
+const mStr = (currentMonth + 1) < 10 ? 0${currentMonth + 1} : currentMonth + 1;
+const dStr = day < 10 ? 0${day} : day;
+const fullDateIso = ${currentYear}-${mStr}-${dStr};
+// เช็กว่าวันที่นี้เคยถูกคลิกเลือกค้างไว้หรือไม่
+const isSelected = selectedDates.includes(fullDateIso) ? 'selected' : '';
+daysGrid.innerHTML += <div class="day-cell ${isSelected}" id="cell-${fullDateIso}" onclick="clickDateCell('${fullDateIso}')"> ${day} </div>;
+}
+}
+// ฟังก์ชันสลับเดือนถอยหลังหรือไปข้างหน้าเมื่อกดปุ่มลูกศรควบคุม
+function changeMonth(direction) {
+currentMonth += direction;
+if (currentMonth > 11) {
+currentMonth = 0;
+currentYear += 1;
+} else if (currentMonth < 0) {
+currentMonth = 11;
+currentYear -= 1;
+}
+renderCalendarComponent();
+}
+// ฟังก์ชันคลิกเลือก/ยกเลิกวันที่ปฏิทินรายวันแบบสากล
+function clickDateCell(dateIsoStr) {
+const cell = document.getElementById(cell-${dateIsoStr});
+const position = selectedDates.indexOf(dateIsoStr);
+if (position > -1) {
+selectedDates.splice(position, 1);
+if(cell) cell.classList.remove('selected');
+} else {
+selectedDates.push(dateIsoStr);
+if(cell) cell.classList.add('selected');
+}
+}
+// แปลงฟอร์แมตวันที่แบบเป็นทางการเพื่อใช้แสดงผลให้อ่านง่ายขึ้นในหน้าสรุปคะแนน
+function formatThaiFriendlyDate(isoDateStr) {
+const d = new Date(isoDateStr);
+if (isNaN(d.getTime())) return isoDateStr;
+return ${d.getDate()} ${monthNamesTH[d.getMonth()]} ${(d.getFullYear())};
+}
+// 2. ฟังก์ชันหลักในการดึงข้อมูลจากระบบหลังบ้านเพื่อมาพ่นแสดงผลบนหน้าจอ
 async function loadData() {
 try {
 const res = await fetch(${API_URL}/event/${EVENT_ID});
 const data = await res.json();
-// ตรวจสอบข้อมูลทริป (ข้อมูลส่งมาจากฐานข้อมูลเป็นรูปแบบ Array)
+// ตรวจเช็กสิทธิ์ทริปกิจกรรม: ถ้าดึงข้อมูลเสร็จสิ้นจะแสดงข้อมูลทริปและยอมเปิดกล่อง RSVP โชว์ขึ้นมา
 if(data.event && data.event.length > 0) {
-const info = data.event[0]; // อ่านค่าสมาชิกตัวแรกจากอาร์เรย์ฐานข้อมูล
+const info = data.event;
 document.getElementById('trip-title').innerText = info.title;
-document.getElementById('trip-desc').innerText = 📍 สถานที่: ${info.location} | ${info.description};
-// ปรับตามเงื่อนไขข้อ 2: จะเปิดกล่อง RSVP โชว์ขึ้นมาเมื่อยืนยันการดึงทริปสำเร็จแล้ว
-document.getElementById('rsvp-box').style.display = 'block';
+document.getElementById('trip-desc').innerText = 📍 สถานที่ท่องเที่ยว: ${info.location} | รายละเอียด: ${info.description};
+document.getElementById('rsvp-box').style.display = 'block'; // สั่งปลดล็อกกล่อง RSVP โชว์
+} else {
+document.getElementById('trip-title').innerText = "🌴 ระบบห้องนัดเที่ยวของพวกเราพร้อมแล้ว";
+document.getElementById('trip-desc').innerText = "พิมพ์ชื่อของคุณลงตารางปฏิทินด้านล่างเพื่อแชร์ความคุ้มค่าวันว่างให้เพื่อนได้เลยครับ";
+document.getElementById('rsvp-box').style.display = 'block'; // เปิดให้แสดงผลเพื่อความสะดวกในการเข้าจองครั้งแรก
 }
-// สรุปสถิติคะแนนวันว่างโหวตตรงกัน
+// ประมวลผลและนับคะแนนคะแนนวันว่างโหวตตรงกัน
 const counts = {};
 if(data.availabilities) {
 data.availabilities.forEach(a => {
-const dayNum = new Date(a.available_date).getDate() + " มี.ค.";
-counts[dayNum] = (counts[dayNum] || 0) + 1;
+// เก็บค่า Key สถิติในรูป ISO คีย์ตรง
+const cleanIso = a.available_date.split('T')[0];
+counts[cleanIso] = (counts[cleanIso] || 0) + 1;
 });
 }
 const summaryList = document.getElementById('summary-list');
-summaryList.innerHTML = Object.entries(counts).length ? '' : 'ยังไม่มีคนลงวันว่างในทริปนี้';
-Object.entries(counts).sort((a,b) => b - a).forEach(([date, count], index) => {
+summaryList.innerHTML = Object.entries(counts).length ? '' : 'ยังไม่มีคะแนนวันว่างบันทึกในตารางกลุ่ม';
+// เรียงอันดับวันว่างมากที่สุดไปหาน้อยที่สุด
+Object.entries(counts).sort((a,b) => b - a).forEach(([dateIso, count], index) => {
 let isBest = index === 0;
-summaryList.innerHTML += <div class="summary-item ${isBest ? 'best' : ''}"> <span>${isBest ? '👑 วันที่ดีที่สุด: ' : '🔹 วันที่ '} ${date}</span> <span class="badge ${isBest ? 'best' : ''}">ว่างตรงกัน ${count} คน</span> </div>;
+summaryList.innerHTML += <div class="summary-item ${isBest ? 'best' : ''}"> <span>${isBest ? '👑 ล็อกวันด่วน: ' : '🔹 สำรอง: '} ${formatThaiFriendlyDate(dateIso)}</span> <span class="badge ${isBest ? 'best' : ''}">ว่างตรงกัน ${count} คน</span> </div>;
 });
-// ตารางรายชื่อตอบรับเพื่อนๆ (RSVP)
+// รายชื่อและสเตตัสเพื่อนกลุ่มตอบรับ RSVP
 const rsvpList = document.getElementById('rsvp-list');
-rsvpList.innerHTML = (data.rsvps && data.rsvps.length) ? '' : 'ยังไม่มีคนระบุสถานะยืนยัน';
+rsvpList.innerHTML = (data.rsvps && data.rsvps.length) ? '' : 'ยังไม่มีรายชื่อเพื่อนรายงานสถานะทริป';
 if(data.rsvps) {
 data.rsvps.forEach(r => {
 let cardClass = r.status === 'Going' ? 'going' : r.status === 'Maybe' ? 'maybe' : 'declined';
@@ -203,16 +255,18 @@ rsvpList.innerHTML += <div class="rsvp-user-card ${cardClass}"> <span>${r.friend
 });
 }
 } catch (err) {
-console.error("เชื่อมต่อระบบหลังบ้านล้มเหลว:", err);
-document.getElementById('trip-title').innerText = "⚠️ ระบบกำลังเตรียมการเชื่อมต่อคลาวด์หลังบ้าน...";
-document.getElementById('trip-desc').innerText = "เนื่องจากใช้สายฟรี หลังบ้านอาจจะหลับอยู่เมื่อไม่มีคนเข้าเว็บ 15 นาที ระบบกำลังทำการปลุก คาดว่าจะพร้อมใช้งานภายใน 1 นาทีครับ ให้ลองกดรีเฟรชหน้าเว็บอีกครั้ง";
+console.error("API Read Connection Log Error:", err);
+// จัดการความสะดวกในกรณีหลังบ้านสายฟรีหลับ: บังคับเปิดหน้าต่างดีไซน์รอไว้เพื่อไม่ให้หน้าจอโหลดค้างขาวเปล่า
+document.getElementById('trip-title').innerText = "🌴 แอปพลิเคชันนัดเที่ยวเดอะแก๊ง";
+document.getElementById('trip-desc').innerText = "เซิร์ฟเวอร์หลังบ้านสายฟรีกำลังตื่นกระตุ้นระบบฐานข้อมูลชั่วคราว (ใช้เวลาเปิดเครื่องประมาณ 30 วินาที) คุณสามารถพิมพ์ชื่อเลือกวันว่างรอด้านล่างได้เลยครับ";
+document.getElementById('rsvp-box').style.display = 'block';
 }
 }
-// 3. ฟังก์ชันจัดส่งวันว่างเข้าเซิร์ฟเวอร์
+// 3. ฟังก์ชันส่งผ่านชุดข้อมูลวันว่างข้ามเดือนข้ามปีเข้าฐานข้อมูลหลัก
 async function submitAvailability() {
 const name = document.getElementById('user-name').value.trim();
 if(!name) return alert('กรุณาระบุชื่อของคุณก่อนบันทึกข้อมูลครับ');
-if(selectedDates.length === 0) return alert('กรุณาคลิกเลือกวันที่บนแผงปฏิทินอย่างน้อย 1 วันครับ');
+if(selectedDates.length === 0) return alert('กรุณาคลิกเลือกวันที่บนแผงปฏิทินสากลอย่างน้อย 1 วันครับ');
 try {
 const res = await fetch(${API_URL}/availability, {
 method: 'POST',
@@ -220,16 +274,18 @@ headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({ event_id: EVENT_ID, friend_name: name, dates: selectedDates })
 });
 if (res.ok) {
-selectedDates = [];
-generateCalendar(); // วาดโครงปฏิทินใหม่เพื่อเคลียร์ค่าสีฟ้าสะสมเก่าออก
-await loadData();
-alert('🎉 บันทึกวันว่างของคุณเข้าปฏิทินกลุ่มเรียบร้อยแล้วครับ!');
+selectedDates = []; // ล้างอาเรย์คลังเลือกชั่วคราว
+renderCalendarComponent(); // รีเซ็ตวาดหน้าปฏิทินเพื่อล้างไฮไลท์สีฟ้าเก่าออก
+await loadData(); // รีเฟรชตารางสถิติข้อความสรุปด้านล่างให้ขึ้นทันที
+alert('🎉 บันทึกวันว่างข้ามปฏิทินของคุณเข้าตารางกลุ่มเรียบร้อยแล้วครับ!');
+} else {
+alert('เซิร์ฟเวอร์หลังบ้านยังประมวลผลฐานข้อมูลตารางว่างไม่สำเร็จ');
 }
 } catch (error) {
-alert('ไม่สามารถส่งข้อมูลไปเซิร์ฟเวอร์หลังบ้านได้ในขณะนี้');
+alert('ไม่สามารถจัดส่งชุดข้อมูลข้ามคลาวด์หาฐานข้อมูลได้ในขณะนี้');
 }
 }
-// 4. ฟังก์ชันจัดส่งสถานะ RSVP ยืนยันการไป
+// 4. ฟังก์ชันส่งสถานะยืนยันความพร้อม RSVP เข้าระบบกลุ่ม
 async function submitRSVP(status) {
 const name = document.getElementById('rsvp-name').value.trim();
 if(!name) return alert('กรุณาใส่ชื่อของคุณก่อนกดยืนยันสถานะครับ');
@@ -242,13 +298,14 @@ body: JSON.stringify({ event_id: EVENT_ID, friend_name: name, status })
 if (res.ok) {
 document.getElementById('rsvp-name').value = '';
 await loadData();
-alert('ส่งสถานะการเข้าร่วมสำเร็จ!');
+alert('ส่งสถานะยืนยันการเข้าร่วมทริปสำเร็จ!');
 }
 } catch (error) {
-alert('ส่งข้อมูลสถานะล้มเหลว');
+alert('การส่งรายงานสถานะทริปล้มเหลว');
 }
 }
-// สั่งให้ปฏิทินวาดรูปและโหลดฐานข้อมูลตั้งแต่เริ่มเปิดหน้าจอ
-generateCalendar();
+// เรียกคำสั่งเริ่มต้นวาดปฏิทินสากลและผูกฐานข้อมูลทันทีเมื่อโหลดเข้าหน้าเว็บบนเบราว์เซอร์
+renderCalendarComponent();
 loadData();
+
 
