@@ -3,140 +3,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trip Planner with Friends</title>
+    <title>Trip Planner 🌴</title>
     <script src="https://tailwindcss.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>body { font-family: 'Anuphan', sans-serif; }</style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans p-6">
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
 
-    <div class="max-w-4xl mx-auto space-y-6">
-        <!-- หัวข้อทริป -->
-        <div class="bg-blue-600 text-white p-6 rounded-2xl shadow-md">
-            <h1 id="trip-title" class="text-2xl font-bold">กำลังโหลดทริป...</h1>
-            <p id="trip-desc" class="text-blue-100 mt-1"></p>
+    <!-- หัวข้อทริป -->
+    <div class="max-w-4xl mx-auto bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 rounded-2xl shadow-md mb-6">
+        <h1 id="trip-title" class="text-2xl font-bold">กำลังโหลดข้อมูล...</h1>
+        <p id="trip-desc" class="text-indigo-100 text-sm mt-1"></p>
+    </div>
+
+    <!-- โซนจัดการทริป -->
+    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- ส่วนที่ 1: ลงวันว่าง -->
+        <div class="md:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <h2 class="font-bold text-slate-800 mb-3">🗓️ ลงวันว่างของคุณ</h2>
+            <input id="user-name" type="text" placeholder="พิมพ์ชื่อของคุณ..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 mb-4 text-sm">
+            
+            <div id="calendar-options" class="grid grid-cols-4 gap-2 mb-4">
+                <!-- วนลูปวันที่ด้วย JavaScript ด้านล่าง -->
+            </div>
+            
+            <button onclick="submitAvailability()" class="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-semibold hover:bg-indigo-700 transition-all text-sm">
+                บันทึกวันว่างของฉัน
+            </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- ฟอร์มลงวันว่าง -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <h2 class="text-lg font-bold mb-4">🗓️ ลงวันว่างของคุณ</h2>
-                <div class="space-y-3">
-                    <input id="user-name" type="text" placeholder="ใส่ชื่อของคุณ" class="w-full p-2 border rounded-xl">
-                    <p class="text-sm text-gray-500">เลือกวันที่คุณสะดวกในเดือนนี้ (เลือกได้มากกว่า 1 วัน):</p>
-                    <div id="calendar-options" class="grid grid-cols-4 gap-2">
-                        <!-- จะถูกเติมด้วย JavaScript -->
-                    </div>
-                    <button onclick="submitAvailability()" class="w-full bg-blue-600 text-white p-2 rounded-xl font-medium hover:bg-blue-700">บันทึกวันว่าง</button>
-                </div>
+        <!-- ส่วนที่ 2: สรุปผล & RSVP -->
+        <div class="space-y-6">
+            <!-- วันที่ว่างตรงกัน -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="font-bold text-slate-800 mb-3">📊 วันที่ว่างตรงกัน</h2>
+                <div id="summary-list" class="space-y-2 text-xs"></div>
             </div>
 
-            <!-- สรุปวันว่างที่ตรงกัน -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <h2 class="text-lg font-bold mb-4">📊 วันที่เพื่อนๆ ว่างตรงกันมากที่สุด</h2>
-                <div id="summary-list" class="space-y-2">
-                    <!-- แสดงผลโหวตวันว่าง -->
+            <!-- คนไปทริป -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="font-bold text-slate-800 mb-3">🙋 สรุปคนไป (RSVP)</h2>
+                <input id="rsvp-name" type="text" placeholder="ชื่อของคุณ..." class="w-full px-2 py-2 rounded-lg border border-slate-200 mb-2 text-xs bg-slate-50">
+                <div class="grid grid-cols-3 gap-1 text-[11px] font-bold text-white mb-4">
+                    <button onclick="submitRSVP('Going')" class="bg-emerald-500 py-1.5 rounded-lg">ไปแน่</button>
+                    <button onclick="submitRSVP('Maybe')" class="bg-amber-500 py-1.5 rounded-lg">ไม่แน่</button>
+                    <button onclick="submitRSVP('Declined')" class="bg-slate-400 py-1.5 rounded-lg">ไม่ไป</button>
                 </div>
-            </div>
-        </div>
-
-        <!-- ระบบ RSVP ตอบรับทริป -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-            <h2 class="text-lg font-bold mb-4">🙋 สรุปรายชื่อคนไปทริป (RSVP)</h2>
-            <div class="flex gap-2 mb-4">
-                <input id="rsvp-name" type="text" placeholder="ชื่อของคุณ" class="p-2 border rounded-xl flex-1">
-                <button onclick="submitRSVP('Going')" class="bg-green-500 text-white px-4 py-2 rounded-xl">ไปแน่</button>
-                <button onclick="submitRSVP('Maybe')" class="bg-yellow-500 text-white px-4 py-2 rounded-xl">ไม่แน่</button>
-                <button onclick="submitRSVP('Declined')" class="bg-red-500 text-white px-4 py-2 rounded-xl">ไม่ไป</button>
-            </div>
-            <div id="rsvp-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <!-- รายชื่อคนตอบรับ -->
+                <div id="rsvp-list" class="space-y-2 text-xs font-semibold"></div>
             </div>
         </div>
     </div>
 
     <script>
-        // เปลี่ยน URL นี้เป็น URL Web Service ที่ได้มาจาก Render หลัง Deploy เสร็จ
+        // ⚠️ เปลี่ยนลิงก์ด้านล่างนี้เป็นลิงก์หลังบ้านที่ก๊อปปี้มาจาก Render ของคุณ
         const API_URL = 'https://rx-connect-g86o.onrender.com'; 
-        const EVENT_ID = 1; // สมมติว่าเล่นทริปไอดีที่ 1
+        const EVENT_ID = 1; 
 
-        // 1. สร้างปฏิทินจำลองวันที่ 1-12
+        // สร้างปฏิทินวันที่ 1-12 มีนาคม
         const calendarOptions = document.getElementById('calendar-options');
         for (let i = 1; i <= 12; i++) {
             calendarOptions.innerHTML += `
-                <label class="flex items-center justify-center p-3 border rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 has-[:checked]:bg-blue-100 has-[:checked]:border-blue-500">
+                <label class="flex flex-col items-center justify-center p-2 rounded-xl border border-slate-100 cursor-pointer bg-slate-50 hover:bg-indigo-50 has-[:checked]:bg-indigo-600 has-[:checked]:text-white transition-all">
                     <input type="checkbox" value="2026-03-${i < 10 ? '0'+i : i}" class="hidden target-date">
-                    <span>${i} มี.ค.</span>
+                    <span class="text-[10px] opacity-60">มี.ค.</span>
+                    <span class="text-sm font-bold">${i}</span>
                 </label>
             `;
         }
 
-        // 2. ดึงข้อมูลจาก API มาแสดงผลบนหน้าจอ
+        // ดึงข้อมูลมาแสดงผล
         async function loadData() {
-            const res = await fetch(`${API_URL}/event/${EVENT_ID}`);
-            const data = await res.json();
-            
-            if(data.event) {
-                document.getElementById('trip-title').innerText = data.event.title;
-                document.getElementById('trip-desc').innerText = `📍 สถานที่: ${data.event.location} | ${data.event.description}`;
-            }
+            try {
+                const res = await fetch(`${API_URL}/event/${EVENT_ID}`);
+                const data = await res.json();
+                
+                if(data.event && data.event.length > 0) {
+                    document.getElementById('trip-title').innerText = data.event[0].title;
+                    document.getElementById('trip-desc').innerText = `📍 คอนเซ็ปต์: ${data.event[0].description} @ ${data.event[0].location}`;
+                }
 
-            // คำนวณความถี่ของวันว่างที่ตรงกัน
-            const counts = {};
-            data.availabilities.forEach(a => {
-                const dateFormated = new Date(a.available_date).getDate() + " มี.ค.";
-                counts[dateFormated] = (counts[dateFormated] || 0) + 1;
-            });
+                // สรุปวันว่าง
+                const counts = {};
+                data.availabilities.forEach(a => {
+                    const d = new Date(a.available_date).getDate() + " มี.ค.";
+                    counts[d] = (counts[d] || 0) + 1;
+                });
 
-            const summaryList = document.getElementById('summary-list');
-            summaryList.innerHTML = Object.entries(counts).length ? '' : '<p class="text-gray-400">ยังไม่มีใครลงวันว่าง</p>';
-            Object.entries(counts).sort((a,b) => b[1] - a[1]).forEach(([date, count]) => {
-                summaryList.innerHTML += `
-                    <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100">
-                        <span class="font-medium">${date}</span>
-                        <span class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">ว่างตรงกัน ${count} คน</span>
-                    </div>
-                `;
-            });
+                const summaryList = document.getElementById('summary-list');
+                summaryList.innerHTML = Object.entries(counts).length ? '' : '<p class="text-slate-400">ยังไม่มีข้อมูล</p>';
+                Object.entries(counts).sort((a,b) => b - a).forEach(([date, count]) => {
+                    summaryList.innerHTML += `
+                        <div class="flex justify-between items-center p-2 bg-slate-50 border border-slate-100 rounded-xl">
+                            <span class="font-semibold text-slate-700">📌 ${date}</span>
+                            <span class="bg-indigo-600 text-white px-2 py-0.5 rounded-full font-bold">ตรงกัน ${count} คน</span>
+                        </div>`;
+                });
 
-            // แสดงรายการ RSVP
-            const rsvpList = document.getElementById('rsvp-list');
-            rsvpList.innerHTML = data.rsvps.length ? '' : '<p class="text-gray-400 col-span-full">ยังไม่มีคนตอบรับ</p>';
-            data.rsvps.forEach(r => {
-                let color = r.status === 'Going' ? 'bg-green-100 text-green-700' : r.status === 'Maybe' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600';
-                rsvpList.innerHTML += `<div class="p-3 rounded-xl font-medium text-center ${color}">${r.friend_name}: ${r.status === 'Going' ? 'ไปแน่นอน' : r.status === 'Maybe' ? 'ไม่แน่ใจ' : 'ไม่สะดวก'}</div>`;
-            });
+                // รายชื่อ RSVP
+                const rsvpList = document.getElementById('rsvp-list');
+                rsvpList.innerHTML = data.rsvps.length ? '' : '<p class="text-slate-400">ยังไม่มีคนตอบรับ</p>';
+                data.rsvps.forEach(r => {
+                    let style = r.status === 'Going' ? 'bg-emerald-50 text-emerald-700' : r.status === 'Maybe' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600';
+                    let txt = r.status === 'Going' ? 'ไปแน่' : r.status === 'Maybe' ? 'ไม่แน่' : 'ไม่ไป';
+                    rsvpList.innerHTML += `<div class="p-2 rounded-xl flex justify-between ${style}"><span>${r.friend_name}</span><span>${txt}</span></div>`;
+                });
+            } catch (err) { console.error(err); }
         }
 
-        // 3. ฟังก์ชันส่งข้อมูลวันว่าง
+        // ส่งข้อมูลวันว่าง
         async function submitAvailability() {
-            const friend_name = document.getElementById('user-name').value.trim();
-            const checkedBoxes = document.querySelectorAll('.target-date:checked');
-            const dates = Array.from(checkedBoxes).map(cb => cb.value);
+            const name = document.getElementById('user-name').value.trim();
+            const dates = Array.from(document.querySelectorAll('.target-date:checked')).map(cb => cb.value);
 
-            if(!friend_name || dates.length === 0) return alert('กรุณาใส่ชื่อและเลือกวันว่างอย่างน้อย 1 วัน');
-
+            if(!name || dates.length === 0) return alert('กรุณาพิมพ์ชื่อและเลือกวันว่างด้วยจ้า');
             await fetch(`${API_URL}/availability`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ event_id: EVENT_ID, friend_name, dates })
+                body: JSON.stringify({ event_id: EVENT_ID, friend_name: name, dates })
             });
+            document.querySelectorAll('.target-date:checked').forEach(cb => cb.checked = false);
             loadData();
-            alert('บันทึกวันว่างสำเร็จแล้ว!');
+            alert('บันทึกสำเร็จ!');
         }
 
-        // 4. ฟังก์ชันส่งข้อมูล RSVP
+        // ส่ง RSVP
         async function submitRSVP(status) {
-            const friend_name = document.getElementById('rsvp-name').value.trim();
-            if(!friend_name) return alert('กรุณาใส่ชื่อของคุณก่อนกดเลือกสถานะ');
-
+            const name = document.getElementById('rsvp-name').value.trim();
+            if(!name) return alert('กรุณาใส่ชื่อของคุณก่อนนะ');
             await fetch(`${API_URL}/rsvp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ event_id: EVENT_ID, friend_name, status })
+                body: JSON.stringify({ event_id: EVENT_ID, friend_name: name, status })
             });
+            document.getElementById('rsvp-name').value = '';
             loadData();
         }
 
-        // โหลดข้อมูลครั้งแรกเมื่อเปิดหน้าเว็บ
         loadData();
     </script>
 </body>
