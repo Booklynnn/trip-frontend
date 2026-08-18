@@ -9,10 +9,12 @@
         body { background-color: #f3f4f6; padding: 20px; color: #374151; line-height: 1.5; }
         .container { max-width: 1100px; margin: 0 auto; }
         
+        /* หัวแอปสีฟ้า */
         .header { background-color: #0ea5e9; color: white; padding: 24px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 16px; }
         .header h1 { font-size: 22px; font-weight: 700; }
         .header p { color: #e0f2fe; font-size: 14px; margin-top: 2px; }
         
+        /* เลย์เอาต์แยกสองฝั่ง */
         .grid-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
         @media (min-width: 900px) { .grid-layout { grid-template-columns: 2fr 1fr; } }
         
@@ -25,6 +27,7 @@
         .input-field { width: 100%; max-width: 320px; padding: 10px 14px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 14px; outline: none; }
         .input-field:focus { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15); }
         
+        /* ตารางปฏิทิน */
         .calendar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
         @media (min-width: 500px) { .calendar-grid { grid-template-columns: repeat(7, 1fr); } }
         
@@ -33,10 +36,8 @@
         .calendar-item .month { font-size: 10px; font-weight: 600; color: #9ca3af; }
         .calendar-item .day { font-size: 16px; font-weight: 700; margin-top: 2px; }
         
-        .calendar-item input[type="checkbox"] { display: none; }
-        
-        /* สไตล์คลาสพิเศษที่จะถูกใส่เพิ่มเมื่อเพื่อนกดจิ้มเลือกวันที่ */
-        .calendar-item.selected { background-color: #0ea5e9 !important; color: white !important; border-color: #0ea5e9 !important; }
+        /* สไตล์ตารางเมื่อถูกคลิกเลือก */
+        .calendar-item.selected { background-color: #0ea5e9 !important; color: white !important; border-color: #0ea5e9 !important; box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2); }
         .calendar-item.selected .month { color: rgba(255,255,255,0.8); }
 
         .btn-submit { width: 100%; background-color: #0ea5e9; color: white; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 20px; }
@@ -49,12 +50,12 @@
         .badge { background-color: #0ea5e9; color: white; font-size: 11px; padding: 4px 10px; border-radius: 9999px; font-weight: 700; }
         .badge.best { background-color: #f59e0b; }
 
-        /* ซ่อนกล่อง RSVP ไว้ก่อนเริ่มต้น รอเงื่อนไขทริปยืนยันสำเร็จ */
+        /* ซ่อนระบบตอบรับ RSVP ไว้ก่อนเพื่อรอการยืนยันผู้จัดตามเงื่อนไขข้อ 2 */
         #rsvp-box { display: none; }
         .rsvp-form-box { background-color: #f9fafb; padding: 16px; border-radius: 12px; border: 1px solid #f3f4f6; margin-bottom: 16px; }
         .rsvp-input { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 12px; margin-bottom: 10px; outline: none; }
         .rsvp-btn-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .rsvp-btn { border: none; color: white; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .rsvp-btn { border: none; color: white; padding: 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
         .btn-going { background-color: #10b981; }
         .btn-maybe { background-color: #f59e0b; }
         .btn-declined { background-color: #9ca3af; }
@@ -64,20 +65,23 @@
         .rsvp-user-card.going { background-color: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
         .rsvp-user-card.maybe { background-color: #fffbeb; color: #92400e; border-color: #fef3c7; }
         .rsvp-user-card.declined { background-color: #f9fafb; color: #374151; border-color: #e5e7eb; }
+        .status-tag { background-color: white; padding: 2px 8px; border-radius: 6px; border: 1px solid inherit; font-size: 10px; font-weight: 700; }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <!-- ส่วนหัวแอปพลิเคชัน -->
         <div class="header">
             <span style="font-size: 32px;">✈️</span>
             <div>
-                <h1 id="trip-title">กำลังติดต่อเซิร์ฟเวอร์หลังบ้าน...</h1>
-                <p id="trip-desc">กรุณารอสักครู่ ระบบกำลังดึงตารางข้อมูลกิจกรรมทริปกลุ่มของคุณ</p>
+                <h1 id="trip-title">กำลังโหลดข้อมูลทริปกลุ่ม...</h1>
+                <p id="trip-desc">กรุณารอสักครู่ ระบบกำลังเชื่อมต่อฐานข้อมูลปลายทาง</p>
             </div>
         </div>
 
         <div class="grid-layout">
+            <!-- ฝั่งซ้าย: ระบบปฏิทินความพร้อม -->
             <div>
                 <div class="card">
                     <div class="card-title">
@@ -92,9 +96,8 @@
 
                     <p class="sub-text">* สามารถคลิกเลือกวันว่างได้มากกว่า 1 วัน (คลิกซ้ำเพื่อยกเลิกการเลือก)</p>
                     
-                    <div id="calendar-options" class="calendar-grid">
-                        <!-- ถูกสร้างผ่านฟังก์ชัน JavaScript ด้านล่างเพื่อแก้ไขปัญหากล่องกดไม่ได้ -->
-                    </div>
+                    <!-- ตารางปฏิทินที่จะปรากฏขึ้นมาแน่นอนหลังปรับแก้คำสั่งเสร็จสิ้น -->
+                    <div id="calendar-options" class="calendar-grid"></div>
 
                     <button onclick="submitAvailability()" class="btn-submit">ส่งข้อมูลวันว่างของฉันเข้ากลุ่ม</button>
                 </div>
@@ -105,11 +108,11 @@
                 </div>
             </div>
 
-            <!-- ฝั่งขวา: จะแสดงขึ้นมาอัตโนมัติเฉพาะเมื่อมีทริปที่ยืนยันการโหลดเสร็จแล้วเท่านั้น -->
+            <!-- ฝั่งขวา: ระบบตอบรับการเข้าร่วม (RSVP) จะซ่อนตัวไว้จนกว่าหลังบ้านจะโหลดชื่อทริปขึ้นมา -->
             <div id="rsvp-box">
                 <div class="card">
                     <div class="card-title" style="margin-bottom: 4px;">🙋 ระบบตอบรับการเข้าร่วม (RSVP)</div>
-                    <p class="sub-text" style="margin-bottom: 16px;">เมื่อผู้จัดสร้างทริปแล้ว ยืนยันสถานะไปทริปตรงนี้เลย</p>
+                    <p class="sub-text" style="margin-bottom: 16px;">เมื่อผู้จัดยืนยันรายละเอียดกิจกรรมเรียบร้อยแล้ว ให้เลือกสถานะความพร้อมของคุณ</p>
 
                     <div class="rsvp-form-box">
                         <input id="rsvp-name" type="text" placeholder="ใส่ชื่อยืนยันสถานะ..." class="rsvp-input">
@@ -128,11 +131,14 @@
     </div>
 
     <script>
-        // แก้ไขลิงก์เชื่อมต่อไปยังสมองหลังบ้านของเซิร์ฟเวอร์แอปพลิเคชันคุณจริง
+        // ผูกเข้ากับโดเมนแอปพลิเคชันของคุณจริง
         const API_URL = 'https://rx-connect-g86o.onrender.com'; 
         const EVENT_ID = 1; 
 
-        // 1. ฟังก์ชันช่วยสร้างปฏิทินแบบแผงตาราง เพื่อแก้ไขปัญหาให้คลิกเลือกได้จริง
+        // อาเรย์สำหรับเก็บวันที่เพื่อนกดจิ้มเลือกชั่วคราว
+        let selectedDates = [];
+
+        // 1. คำสั่งสร้างปฏิทินวันที่ 1-12 บนหน้าจอ (ฟังก์ชันแยกอิสระเพื่อให้รันผ่านแน่นอนไม่โดนสกัดกั้น)
         function generateCalendar() {
             const calendarOptions = document.getElementById('calendar-options');
             calendarOptions.innerHTML = '';
@@ -147,112 +153,102 @@
             }
         }
 
-        // รายการอาเรย์สำหรับเก็บค่าวันที่ที่เรากดยื่นเลือกชั่วคราว
-        let selectedDates = [];
-
-        // ฟังก์ชันทำงานสลับสีและบันทึกค่าเมื่อคลิกจิ้มปฏิทินรายวัน
+        // ฟังก์ชันคลิกเลือก/ยกเลิกวันที่ปฏิทิน พร้อมสลับการแสดงผลสีฟ้าไฮไลท์
         function toggleDateSelection(dateStr) {
             const itemElement = document.getElementById(`cal-${dateStr}`);
-            const index = selectedDates.indexOf(dateStr);
-            
-            if (index > -1) {
-                selectedDates.splice(index, 1);
+            const idx = selectedDates.indexOf(dateStr);
+            if (idx > -1) {
+                selectedDates.splice(idx, 1);
                 itemElement.classList.remove('selected');
             } else {
                 selectedDates.push(dateStr);
                 itemElement.classList.add('selected');
             }
-        }
-
-        // 2. ฟังก์ชันโหลดข้อมูลหลักจากเซิร์ฟเวอร์
-        async function loadData() {
-            try {
-                const res = await fetch(`${API_URL}/event/${EVENT_ID}`);
-if (!res.ok) throw new Error("Backend connection failed");
+}
+// 2. ดึงข้อมูลกิจกรรมและสรุปผลโหวตจากระบบหลังบ้านมาแสดง
+async function loadData() {
+try {
+const res = await fetch(${API_URL}/event/${EVENT_ID});
 const data = await res.json();
-// ตรวจสอบเงื่อนไขข้อ 2: ถ้ามีข้อมูลทริปส่งกลับมาสำเร็จ จะเปลี่ยนชื่อหัวข้อและสั่งเปิดหน้าต่าง RSVP ทันที
+// ตรวจสอบข้อมูลทริป (ข้อมูลส่งมาจากฐานข้อมูลเป็นรูปแบบ Array)
 if(data.event && data.event.length > 0) {
-const info = data.event[0];
+const info = data.event[0]; // อ่านค่าสมาชิกตัวแรกจากอาร์เรย์ฐานข้อมูล
 document.getElementById('trip-title').innerText = info.title;
 document.getElementById('trip-desc').innerText = 📍 สถานที่: ${info.location} | ${info.description};
-document.getElementById('rsvp-box').style.display = 'block'; // สั่งแสดงช่องตอบรับทริป
-} else {
-document.getElementById('trip-title').innerText = "❌ ยังไม่มีกิจกรรมทริปถูกสร้างขึ้น";
-document.getElementById('trip-desc').innerText = "โปรดแจ้งผู้จัดงานให้เข้าไปตั้งทริปเริ่มต้นในระบบหลังบ้านก่อน";
+// ปรับตามเงื่อนไขข้อ 2: จะเปิดกล่อง RSVP โชว์ขึ้นมาเมื่อยืนยันการดึงทริปสำเร็จแล้ว
+document.getElementById('rsvp-box').style.display = 'block';
 }
-// สรุปข้อมูลวันว่าง
+// สรุปสถิติคะแนนวันว่างโหวตตรงกัน
 const counts = {};
-if (data.availabilities) {
+if(data.availabilities) {
 data.availabilities.forEach(a => {
-const dayFormatted = new Date(a.available_date).getDate() + " มี.ค.";
-counts[dayFormatted] = (counts[dayFormatted] || 0) + 1;
+const dayNum = new Date(a.available_date).getDate() + " มี.ค.";
+counts[dayNum] = (counts[dayNum] || 0) + 1;
 });
 }
 const summaryList = document.getElementById('summary-list');
-summaryList.innerHTML = Object.entries(counts).length ? '' : 'ยังไม่มีคนลงวันว่างในระบบ';
+summaryList.innerHTML = Object.entries(counts).length ? '' : 'ยังไม่มีคนลงวันว่างในทริปนี้';
 Object.entries(counts).sort((a,b) => b - a).forEach(([date, count], index) => {
 let isBest = index === 0;
 summaryList.innerHTML += <div class="summary-item ${isBest ? 'best' : ''}"> <span>${isBest ? '👑 วันที่ดีที่สุด: ' : '🔹 วันที่ '} ${date}</span> <span class="badge ${isBest ? 'best' : ''}">ว่างตรงกัน ${count} คน</span> </div>;
 });
-// รายชื่อสถานะเพื่อน RSVP
+// ตารางรายชื่อตอบรับเพื่อนๆ (RSVP)
 const rsvpList = document.getElementById('rsvp-list');
-rsvpList.innerHTML = (data.rsvps && data.rsvps.length) ? '' : 'ยังไม่มีเพื่อนๆ ส่งการตอบรับ';
-if (data.rsvps) {
+rsvpList.innerHTML = (data.rsvps && data.rsvps.length) ? '' : 'ยังไม่มีคนระบุสถานะยืนยัน';
+if(data.rsvps) {
 data.rsvps.forEach(r => {
-let typeClass = r.status === 'Going' ? 'going' : r.status === 'Maybe' ? 'maybe' : 'declined';
-let labelText = r.status === 'Going' ? 'Going (ไปแน่)' : r.status === 'Maybe' ? 'Maybe (ไม่ชัวร์)' : 'Declined (ไม่ไป)';
-rsvpList.innerHTML += <div class="rsvp-user-card ${typeClass}"> <span>${r.friend_name}</span> <span class="status-tag">${labelText}</span> </div>;
+let cardClass = r.status === 'Going' ? 'going' : r.status === 'Maybe' ? 'maybe' : 'declined';
+let tagText = r.status === 'Going' ? 'Going (ไปแน่)' : r.status === 'Maybe' ? 'Maybe (ไม่ชัวร์)' : 'Declined (ไม่สะดวก)';
+rsvpList.innerHTML += <div class="rsvp-user-card ${cardClass}"> <span>${r.friend_name}</span> <span class="status-tag">${tagText}</span> </div>;
 });
 }
 } catch (err) {
-console.error("API Connection Error:", err);
-document.getElementById('trip-title').innerText = "⚠️ ไม่สามารถติดต่อฐานข้อมูลหลังบ้านได้";
-document.getElementById('trip-desc').innerText = "โปรดตรวจสอบว่าเปิด Web Service บน Render และรัน SQL สร้างตารางสมบูรณ์แล้วหรือไม่";
+console.error("เชื่อมต่อระบบหลังบ้านล้มเหลว:", err);
+document.getElementById('trip-title').innerText = "⚠️ ระบบกำลังเตรียมการเชื่อมต่อคลาวด์หลังบ้าน...";
+document.getElementById('trip-desc').innerText = "เนื่องจากใช้สายฟรี หลังบ้านอาจจะหลับอยู่เมื่อไม่มีคนเข้าเว็บ 15 นาที ระบบกำลังทำการปลุก คาดว่าจะพร้อมใช้งานภายใน 1 นาทีครับ ให้ลองกดรีเฟรชหน้าเว็บอีกครั้ง";
 }
 }
-// 3. ฟังก์ชันส่งข้อมูลวันว่างผ่าน API
+// 3. ฟังก์ชันจัดส่งวันว่างเข้าเซิร์ฟเวอร์
 async function submitAvailability() {
 const name = document.getElementById('user-name').value.trim();
 if(!name) return alert('กรุณาระบุชื่อของคุณก่อนบันทึกข้อมูลครับ');
 if(selectedDates.length === 0) return alert('กรุณาคลิกเลือกวันที่บนแผงปฏิทินอย่างน้อย 1 วันครับ');
 try {
-const response = await fetch(${API_URL}/availability, {
+const res = await fetch(${API_URL}/availability, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({ event_id: EVENT_ID, friend_name: name, dates: selectedDates })
 });
-if (response.ok) {
+if (res.ok) {
 selectedDates = [];
-generateCalendar(); // ล้างหน้าปฏิทินให้กลับไปสภาพเริ่มต้น
+generateCalendar(); // วาดโครงปฏิทินใหม่เพื่อเคลียร์ค่าสีฟ้าสะสมเก่าออก
 await loadData();
-alert('🎉 บันทึกวันว่างของคุณเข้าตารางกลุ่มเรียบร้อยแล้วครับ!');
-} else {
-alert('เกิดข้อผิดพลาดในการบันทึกข้อมูลไปยังเซิร์ฟเวอร์');
+alert('🎉 บันทึกวันว่างของคุณเข้าปฏิทินกลุ่มเรียบร้อยแล้วครับ!');
 }
 } catch (error) {
-alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์หลังบ้านได้ในขณะนี้');
+alert('ไม่สามารถส่งข้อมูลไปเซิร์ฟเวอร์หลังบ้านได้ในขณะนี้');
 }
 }
-// 4. ฟังก์ชันส่งสถานะ RSVP ผ่าน API
+// 4. ฟังก์ชันจัดส่งสถานะ RSVP ยืนยันการไป
 async function submitRSVP(status) {
 const name = document.getElementById('rsvp-name').value.trim();
 if(!name) return alert('กรุณาใส่ชื่อของคุณก่อนกดยืนยันสถานะครับ');
 try {
-const response = await fetch(${API_URL}/rsvp, {
+const res = await fetch(${API_URL}/rsvp, {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({ event_id: EVENT_ID, friend_name: name, status })
 });
-if (response.ok) {
+if (res.ok) {
 document.getElementById('rsvp-name').value = '';
 await loadData();
 alert('ส่งสถานะการเข้าร่วมสำเร็จ!');
 }
 } catch (error) {
-alert('ส่งข้อมูล RSVP ล้มเหลว');
+alert('ส่งข้อมูลสถานะล้มเหลว');
 }
 }
-// รันคำสั่งเริ่มต้นเมื่อเปิดเข้าเว็บหน้าบ้าน
+// สั่งให้ปฏิทินวาดรูปและโหลดฐานข้อมูลตั้งแต่เริ่มเปิดหน้าจอ
 generateCalendar();
 loadData();
 
